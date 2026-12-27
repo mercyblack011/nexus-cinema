@@ -29,3 +29,7 @@ Thumbs.db
 .vscode/*
 .idea/
 *.log
+
+# Built Android app
+*.apk
+android-app/android/app/build/

@@ -1,0 +1,12 @@
+﻿{
+  "appId": "dev.pages.nexuscinema",
+  "appName": "CineSearch",
+  "webDir": "www",
+  "server": {
+    "url": "https://nexus-cinema.pages.dev",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}

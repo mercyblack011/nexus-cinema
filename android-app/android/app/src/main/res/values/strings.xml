@@ -1,0 +1,7 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CineSearch</string>
+    <string name="title_activity_main">CineSearch</string>
+    <string name="package_name">dev.pages.nexuscinema</string>
+    <string name="custom_url_scheme">dev.pages.nexuscinema</string>
+</resources>
