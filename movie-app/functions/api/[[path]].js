@@ -80,11 +80,40 @@ async function audio(ctx, q) {
   return json(status, body, status === 200 ? 3600 : 0);
 }
 
+// Links set on the admin page (/mercyblack011), kept in the CINE_LINKS KV store.
+//   GET  /api/links  -> { playerMovie, playerTv, download } (public: the site needs them)
+//   POST /api/links  -> saves them (no password, by the owner's choice)
+const LINK_FIELDS = ['playerMovie', 'playerTv', 'download'];
+
+async function getLinks(ctx) {
+  const saved = ctx.env.CINE_LINKS ? await ctx.env.CINE_LINKS.get('links', 'json') : null;
+  return json(200, saved || {}, 0);
+}
+
+async function saveLinks(ctx) {
+  if (!ctx.env.CINE_LINKS) return json(500, { error: 'CINE_LINKS storage is not connected' });
+
+  let body;
+  try { body = await ctx.request.json(); } catch { return json(400, { error: 'Bad JSON' }); }
+  const links = {};
+  for (const k of LINK_FIELDS) {
+    const v = typeof body[k] === 'string' ? body[k].trim() : '';
+    if (v && !/^https:\/\/[^\s"'<>]{4,500}$/.test(v)) return json(400, { error: `${k} must be an https:// link` });
+    if (v) links[k] = v;
+  }
+  await ctx.env.CINE_LINKS.put('links', JSON.stringify(links));
+  return json(200, links);
+}
+
 // Handles every /api/* request, so the PHP files are never served as text
 export async function onRequest(ctx) {
-  if (ctx.request.method !== 'GET') return json(405, { error: 'Only GET' });
   const url = new URL(ctx.request.url);
   const name = url.pathname.replace(/^\/api\//, '');
+  if (name === 'links') {
+    if (ctx.request.method === 'GET') return getLinks(ctx);
+    if (ctx.request.method === 'POST') return saveLinks(ctx);
+  }
+  if (ctx.request.method !== 'GET') return json(405, { error: 'Only GET' });
   if (name === 'tmdb.php') return tmdb(ctx, url.searchParams);
   if (name === 'audio.php') return audio(ctx, url.searchParams);
   return json(404, { error: 'Not found' });

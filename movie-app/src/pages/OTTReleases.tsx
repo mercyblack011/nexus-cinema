@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useLinks } from '../api/links';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Calendar, Film, RefreshCw, Star, Tv, X, AlertCircle, AudioLines, Search, ChevronLeft, ChevronRight, Play, Download } from 'lucide-react';
 import {
@@ -396,12 +397,12 @@ function Hero({ items, today, onOpen }: { items: OttItem[]; today: string; onOpe
  * Watch opens our Watch page for the title (/watch?type=…&id=…), same tab.
  * Download opens Audio check for the title on the other site (SITE_ORIGIN + title).
  */
-// Download link: everything before the title. The title is added at the end (spaces become +).
-// Change this one line when you know the other site's link format.
-const SITE_ORIGIN = 'https://www.1tamilmv.de/search/?q=';
-const audioCheckHref = (title: string) => SITE_ORIGIN + encodeURIComponent(title).replace(/%20/g, '+');
+// Download link: everything before the title, set on the admin page (/mercyblack011).
+// The title is added at the end (spaces become +). Default is in api/links.ts.
+const audioCheckHref = (base: string, title: string) => base + encodeURIComponent(title).replace(/%20/g, '+');
 
 function WatchActions({ item }: { item: OttItem }) {
+  const links = useLinks();
   return (
     <div>
       <div className="flex gap-3">
@@ -409,7 +410,7 @@ function WatchActions({ item }: { item: OttItem }) {
           <Play size={16} className="fill-current" />
           Watch
         </Link>
-        <a href={audioCheckHref(item.title)} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary">
+        <a href={audioCheckHref(links.download, item.title)} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary">
           <Download size={16} />
           Download
         </a>

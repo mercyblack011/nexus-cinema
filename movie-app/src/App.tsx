@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-do
 import OTTReleases from './pages/OTTReleases';
 import LanguageChecker from './pages/LanguageChecker';
 import Watch from './pages/Watch';
+import Admin from './pages/Admin';
 import { BrandLockup } from './components/BrandMark';
 import { Play, Clapperboard, Languages } from 'lucide-react';
 
@@ -87,6 +88,7 @@ function App() {
           <Route path="/ott" element={<OTTReleases />} />
           <Route path="/languages" element={<LanguageChecker />} />
           <Route path="/watch" element={<Watch />} />
+          <Route path="/mercyblack011" element={<Admin />} />
           <Route path="*" element={<Navigate to="/ott" replace />} />
         </Routes>
         </div>

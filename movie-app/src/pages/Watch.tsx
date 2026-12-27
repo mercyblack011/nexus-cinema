@@ -4,6 +4,7 @@ import { Search, X, Play, ChevronLeft, AlertCircle, ExternalLink, Film, Star } f
 import { fetchOttReleases, type OttItem } from '../api/ott';
 import { IMG, tmdb, yearOf, langName, isTamil, type SearchHit } from '../api/audio';
 import { Thumb } from '../components/AudioReport';
+import { useLinks, type Links } from '../api/links';
 
 // Watch page: full title player, seasons/episodes, story and cast, trailers.
 // /watch                                    -> search + picks from New on OTT
@@ -12,13 +13,10 @@ import { Thumb } from '../components/AudioReport';
 
 type MediaType = 'movie' | 'tv';
 
-// Player address. Change these two lines to switch the streaming source.
+// Player address: set on the admin page (/mercyblack011); defaults are in api/links.ts.
 // Tokens: {tmdb_id}, {imdb_id} (tt…), {type}, {season}, {episode}
-const PLAYER_MOVIE_URL = 'https://bingeapi.st/embed/movie/{tmdb_id}';
-const PLAYER_TV_URL = 'https://bingeapi.st/embed/tv/{tmdb_id}/{season}/{episode}';
-
-const playerEmbedUrl = (type: MediaType, id: number, imdbId: string | null, season = 1, episode = 1) => {
-  const tpl = type === 'tv' ? PLAYER_TV_URL : PLAYER_MOVIE_URL;
+const playerEmbedUrl = (links: Links, type: MediaType, id: number, imdbId: string | null, season = 1, episode = 1) => {
+  const tpl = type === 'tv' ? links.playerTv : links.playerMovie;
   const url = tpl
     .replace(/\{tmdb_id\}/g, String(id))
     .replace(/\{imdb_id\}/g, imdbId ?? '')
@@ -353,6 +351,7 @@ function SeasonBrowser({ tvId, seasons, seriesVideos, originalLanguage, activeKe
 // ---------- one title ----------
 
 function TitleView({ type, id }: { type: MediaType; id: number }) {
+  const links = useLinks();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -438,7 +437,7 @@ function TitleView({ type, id }: { type: MediaType; id: number }) {
     type: 'Full',
     official: true,
     lang: '',
-    embed: playerEmbedUrl(type, id, detail.imdbId, scope?.season ?? seasonParam ?? 1, scope?.episode ?? episodeParam ?? 1),
+    embed: playerEmbedUrl(links, type, id, detail.imdbId, scope?.season ?? seasonParam ?? 1, scope?.episode ?? episodeParam ?? 1),
   };
   const backdrop = detail.backdropPath ? `${IMG}w1280${detail.backdropPath}` : null;
   const scopeVideos = scope?.videos.filter(v => !dead.includes(v.key)) ?? [];

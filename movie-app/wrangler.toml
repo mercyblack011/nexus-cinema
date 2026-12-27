@@ -2,3 +2,8 @@
 name = "nexus-cinema"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+# Links set on the admin page (player and download links)
+[[kv_namespaces]]
+binding = "CINE_LINKS"
+id = "be15c1cc9ab945df8b9e22cc4627d6a2"
