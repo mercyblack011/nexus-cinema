@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0D0D16" />
+    <meta name="description" content="New streaming releases in India across Netflix, Prime Video, JioHotstar, Sun NXT, ZEE5, Sony LIV and aha." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://image.tmdb.org" />
+    <title>CineSearch</title>
+    <!-- Preloader: shown from the first paint, before the app's JavaScript loads. main.tsx fades it out. -->
+    <style>
+      #preloader {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+        background: #0D0D16;
+        transition: opacity 400ms cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 400ms;
+      }
+      #preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+      #preloader svg { width: 112px; height: 112px; overflow: visible; }
+      #preloader .pl-arc { stroke-dasharray: 147; stroke-dashoffset: 147; animation: pl-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms forwards; }
+      #preloader .pl-spine { opacity: 0; animation: pl-fade 400ms ease-out 550ms forwards; }
+      #preloader .pl-hole { fill: #A78BFA; opacity: 0; animation: pl-reel 1200ms linear 900ms infinite; }
+      #preloader .pl-hole:nth-child(2) { animation-delay: 1200ms; }
+      #preloader .pl-hole:nth-child(3) { animation-delay: 1500ms; }
+      #preloader .pl-hole:nth-child(4) { animation-delay: 1800ms; }
+      #preloader .pl-play { transform-box: fill-box; transform-origin: 40% 50%; opacity: 0; transform: scale(0.6); animation: pl-pop 500ms cubic-bezier(0.16, 1, 0.3, 1) 650ms forwards; }
+      #preloader .pl-word { font: 700 26px/1 "Plus Jakarta Sans", Inter, system-ui, sans-serif; letter-spacing: -0.03em; opacity: 0; transform: translateY(8px); animation: pl-rise 500ms cubic-bezier(0.16, 1, 0.3, 1) 800ms forwards; }
+      #preloader .pl-word span:first-child { color: #fff; }
+      #preloader .pl-word span:last-child { color: #9061F9; }
+      @keyframes pl-draw { to { stroke-dashoffset: 0; } }
+      @keyframes pl-fade { to { opacity: 0.9; } }
+      @keyframes pl-pop { to { opacity: 1; transform: scale(1); } }
+      @keyframes pl-rise { to { opacity: 1; transform: none; } }
+      @keyframes pl-reel { 0%, 100% { opacity: 0; } 12% { opacity: 1; } 40% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #preloader * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+        #preloader .pl-hole { opacity: 0 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="preloader" role="status" aria-live="polite" aria-label="Loading CineSearch">
+      <svg viewBox="8 8 84 84" aria-hidden="true">
+        <defs>
+          <linearGradient id="pl-g" x1="20" y1="14" x2="80" y2="86" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#4C2BC9" />
+            <stop offset="0.55" stop-color="#7C3AED" />
+            <stop offset="1" stop-color="#9B6BFF" />
+          </linearGradient>
+          <mask id="pl-m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <rect width="100" height="100" fill="#fff" />
+            <rect x="13.4" y="38.3" width="3.4" height="3.4" rx="0.8" fill="#000" />
+            <rect x="13.4" y="44.97" width="3.4" height="3.4" rx="0.8" fill="#000" />
+            <rect x="13.4" y="51.63" width="3.4" height="3.4" rx="0.8" fill="#000" />
+            <rect x="13.4" y="58.3" width="3.4" height="3.4" rx="0.8" fill="#000" />
+          </mask>
+        </defs>
+        <g mask="url(#pl-m)">
+          <path class="pl-arc" d="M72.98 30.72A30 30 0 1 0 72.98 69.28" fill="none" stroke="url(#pl-g)" stroke-width="18" stroke-linecap="round" />
+          <path class="pl-spine" d="M29.64 79.08A35.5 35.5 0 0 1 29.64 20.92" fill="none" stroke="#8B6CF6" stroke-width="7" />
+        </g>
+        <!-- Sprockets light up one after another, like film running through a reel -->
+        <g>
+          <rect class="pl-hole" x="13.4" y="38.3" width="3.4" height="3.4" rx="0.8" />
+          <rect class="pl-hole" x="13.4" y="44.97" width="3.4" height="3.4" rx="0.8" />
+          <rect class="pl-hole" x="13.4" y="51.63" width="3.4" height="3.4" rx="0.8" />
+          <rect class="pl-hole" x="13.4" y="58.3" width="3.4" height="3.4" rx="0.8" />
+        </g>
+        <polygon class="pl-play" points="45 40.5 45 59.5 61 50" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+      </svg>
+      <div class="pl-word"><span>Cine</span><span>Search</span></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

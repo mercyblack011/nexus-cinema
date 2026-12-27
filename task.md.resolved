@@ -1,0 +1,28 @@
+# Task List
+
+- [ ] **Phase 1: Planning & Setup**
+  - [/] Create implementation plan
+  - [ ] Clarify MCP server connection details
+  - [ ] Identify the 3 additional sites to support
+
+- [ ] **Phase 2: Project Initialization**
+  - [ ] Initialize Vite + React + TypeScript app
+  - [ ] Setup Tailwind CSS
+  - [ ] Configure Dark Cinema Theme
+
+- [ ] **Phase 3: Core UI Components**
+  - [ ] Implement Main Layout
+  - [ ] Create Search Bar component
+  - [ ] Create sleek Loading Skeleton component
+  - [ ] Create Movie Card component
+  - [ ] Create Debug Mode toggle & JSON viewer
+
+- [ ] **Phase 4: State & Logic Integration**
+  - [ ] Integrate React state for Search & Results
+  - [ ] Connect to MCP tool (`search_tamil_movie`) 
+  - [ ] Handle Loading states & Error handling (403, 404)
+
+- [ ] **Phase 5: Refinement & Verification**
+  - [ ] Add smooth fade-in and hover animations
+  - [ ] Validate mobile responsiveness
+  - [ ] Manual end-to-end testing

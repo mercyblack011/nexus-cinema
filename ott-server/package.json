@@ -1,0 +1,11 @@
+{
+  "name": "ott-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "build-once": "node server.mjs --once",
+    "test": "node --test test.mjs"
+  }
+}

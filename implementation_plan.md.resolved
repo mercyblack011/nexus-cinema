@@ -1,0 +1,44 @@
+# Full-Stack Movie Search & Discovery App Plan
+
+## Goal Description
+Build a full-stack, responsive Movie Search & Discovery application with a premium "Dark Cinema" aesthetic. The app will utilize an MCP server to fetch live movie links from sites like `1tamilmv.dev` (and 3 others) based on user search input. It will feature dynamic results, responsive design, state-of-the-art aesthetics, and a special Debug Mode to display raw MCP tool JSON responses for academic demonstrations.
+
+## User Review Required
+> [!WARNING]
+> Regarding the MCP Server Connection: Standard MCP architecture operates either over stdio (running local processes) or SSE (Server-Sent Events over HTTP). I need to be able to access the MCP server from my environment to call the `search_tamil_movie` tool. Please ensure the MCP server at `https://subdonain.nihap.io` is correctly hooked up to my agent configuration so I can invoke it. 
+
+> [!IMPORTANT]
+> Let me know which 3 additional sites you want to add alongside `1tamilmv.dev`.
+
+## Proposed Changes
+
+### 1. Project Initialization
+- Create a new project using Vite + React + TypeScript.
+- Install and configure Tailwind CSS.
+
+### 2. UI/UX Design System
+- **Theme configuration**: Setup Tailwind config with Deep Blacks (`#0a0a0a`), Charcoal Grays (`#1c1c1c`), and Neon Blue (`#00f3ff`) or Amber (`#ffb703`) as primary accents.
+- **Typography and Animations**: Use a Google Font like `Inter` or `Outfit` and configure micro-animations via CSS/Tailwind primitives.
+
+### 3. Components
+#### `App.tsx`
+- The main entry point housing the global state (search query, results, loading status, debug mode active).
+#### `SearchBar.tsx`
+- Prominent input field supporting auto-search on typing or enter key.
+#### `MovieCard.tsx`
+- Premium card component showing the movie name, poster/thumbnail, and "Get Link"/"Download" CTA buttons with hover effects.
+#### `LoadingSkeleton.tsx`
+- Skeleton loader reflecting the generic structure of the movie cards.
+#### `DebugView.tsx`
+- A technical panel that opens when "Debug Mode" is toggled, rendering `JSON.stringify(rawMcpResponse, null, 2)` beautifully.
+#### `ErrorState.tsx`
+- Graceful UI layout to report "Movie not found or server busy".
+
+## Verification Plan
+### Automated Tests
+- Validate component rendering and state transitions via standard browser-based unit tests or basic Vite dev checks.
+### Manual Verification
+- Serve app locally (`npm run dev`).
+- Test responsiveness across mobile and desktop viewports.
+- Toggle debug mode and observe raw returned JSON format UI visibility.
+- Test failure states using mock empty arrays to observe the error layout.

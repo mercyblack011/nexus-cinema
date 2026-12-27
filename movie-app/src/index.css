@@ -1,0 +1,517 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surfaces: near-black with a faint cool tint, stepped for depth */
+  --color-background-deep: #060608;
+  --color-background-base: #09090B;
+  --color-background-elevated: #111114;
+  --color-panel: #141418;
+
+  --color-surface: rgba(255, 255, 255, 0.04);
+  --color-surface-hover: rgba(255, 255, 255, 0.07);
+
+  /* Text: three steps, all AA on the base background */
+  --color-foreground: #F4F4F5;
+  --color-foreground-muted: #A1A1AA;
+  --color-foreground-subtle: #8B8B94;
+
+  /* One accent, used sparingly: active states and key actions */
+  --color-accent: #6E7BF2;
+  --color-accent-bright: #8B95F5;
+  --color-accent-glow: rgba(110, 123, 242, 0.28);
+
+  --color-border-default: rgba(255, 255, 255, 0.07);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+  --color-border-accent: rgba(110, 123, 242, 0.35);
+
+  --font-inter: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Shadows - Multi-Layer Formula */
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 40px rgba(0, 0, 0, 0.5), 0 0 80px rgba(94, 106, 210, 0.1);
+  --shadow-accent-glow: 0 0 0 1px rgba(94, 106, 210, 0.5), 0 4px 12px rgba(94, 106, 210, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+
+  /* ---- UI kit (design/CineSearch-UI-Kit.pdf). Added alongside the tokens above, which older pages still use. ---- */
+  /* Surfaces follow the Logo Kit: Obsidian Stage canvas, Vault Surface cards, #1E1E36 borders */
+  --color-ink-950: #08080F;
+  --color-ink-900: #0D0D16; /* Obsidian Stage */
+  --color-ink-850: #141423; /* Vault Surface */
+  --color-ink-800: #1A1A2E;
+  --color-ink-700: #22223A;
+  --color-ink-600: #2C2C48;
+  --color-line: #1E1E36;
+
+  --color-txt: #F5F5F7;
+  --color-txt-2: #B4B4BE;
+  --color-txt-3: #8C8C98;
+  --color-txt-4: #5C5C68;
+
+  /* Accent follows the Logo Kit: Electric Violet for actions, Soft Lavender for hover, glow and highlights */
+  --color-iris-300: #C4B5FD;
+  --color-iris-400: #A78BFA; /* Soft Lavender */
+  --color-iris-500: #8B5CF6;
+  --color-iris-600: #7C3AED; /* Electric Violet */
+  --color-iris-700: #3B1E8A; /* Cinema Indigo */
+
+  --color-tamil: #2DD4BF;
+  --color-imdb: #F5C518;
+  --color-success: #3DD68C;
+  --color-warning: #F5A524;
+  --color-danger: #F2555A;
+
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Brand (CineSearch Logo Kit) ---- */
+  --color-electric-violet: #7C3AED;
+  --color-cinema-indigo: #3B1E8A;
+  --color-soft-lavender: #A78BFA;
+  --color-obsidian: #0D0D16;
+  --color-vault: #141423;
+  --color-brand-violet: #9061F9; /* "Search" in the wordmark on dark, matched to the lockup artwork */
+  --font-brand: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@layer base {
+  body {
+    background-color: #0D0D16; /* Obsidian Stage */
+    color: var(--color-foreground);
+    font-family: var(--font-inter);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip; /* clip, not hidden: hidden breaks position: sticky */
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  ::selection {
+    background: rgba(110, 123, 242, 0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply tracking-tight font-semibold text-foreground;
+  }
+}
+
+/* ---- UI kit components. Used by the shell, New on OTT and Audio check. ---- */
+@layer components {
+  .ui-page {
+    font-family: var(--font-ui);
+    color: var(--color-txt);
+  }
+  /* Page backdrop: flat Ink 900, no glow */
+  .ui-backdrop {
+    background: var(--color-ink-900);
+  }
+
+  .ui-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--color-txt-2);
+  }
+  .ui-eyebrow::before {
+    content: '';
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-iris-400);
+    flex: none;
+  }
+
+  /* Buttons: one pill shape, sm 36 / md 44 / lg 52 */
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 160ms var(--ease-move), color 160ms var(--ease-move), box-shadow 160ms var(--ease-move), transform 100ms var(--ease-move);
+  }
+  .ui-btn:active { transform: scale(0.97); }
+  .ui-btn:disabled { opacity: 0.4; pointer-events: none; }
+  .ui-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-ink-900), 0 0 0 4px var(--color-iris-400); }
+  .ui-btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .ui-btn-lg { height: 52px; padding: 0 26px; font-size: 15px; }
+  /* Primary = Electric Violet (Logo Kit: strictly for primary actions and active filter tabs) */
+  .ui-btn-primary { background: var(--color-electric-violet); color: #fff; }
+  .ui-btn-primary:hover { background: #8B5CF6; }
+  .ui-btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--color-txt); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .ui-btn-secondary:hover { background: rgba(255, 255, 255, 0.13); }
+  .ui-btn-ghost { color: var(--color-txt-2); }
+  .ui-btn-ghost:hover { background: rgba(255, 255, 255, 0.06); color: var(--color-txt); }
+
+  .ui-iconbtn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color: var(--color-txt);
+    transition: background-color 160ms var(--ease-move), transform 100ms var(--ease-move);
+  }
+  .ui-iconbtn:hover { background: rgba(255, 255, 255, 0.12); }
+  .ui-iconbtn:active { transform: scale(0.95); }
+  .ui-iconbtn:disabled { opacity: 0.4; pointer-events: none; }
+  .ui-iconbtn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-ink-900), 0 0 0 4px var(--color-iris-400); }
+  .ui-iconbtn-sm { width: 36px; height: 36px; }
+  .ui-iconbtn-lg { width: 52px; height: 52px; }
+  .ui-iconbtn-glass { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); }
+
+  /* Segmented control: the selected option is a white pill */
+  .ui-seg {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--color-ink-800);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .ui-seg > button {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-txt-2);
+    white-space: nowrap;
+    transition: background-color 240ms var(--ease-move), color 240ms var(--ease-move), box-shadow 240ms var(--ease-move);
+  }
+  .ui-seg > button:hover { color: var(--color-txt); }
+  .ui-seg > button[aria-checked='true'] { background: var(--color-electric-violet); color: #fff; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+  .ui-seg > button:focus-visible { outline: 2px solid var(--color-iris-400); outline-offset: 1px; }
+  .ui-seg em { font-style: normal; font-size: 12px; margin-left: 6px; color: var(--color-txt-3); font-variant-numeric: tabular-nums; }
+  .ui-seg > button[aria-checked='true'] em { color: rgba(255, 255, 255, 0.72); }
+  .ui-seg-sm > button { height: 30px; padding: 0 12px; font-size: 13px; }
+  /* Below 640 px: small segments, so type filter + search fit one row on a phone */
+  @media (max-width: 639px) {
+    .ui-seg-compact > button { height: 30px; padding: 0 12px; font-size: 13px; }
+  }
+  .ui-seg-full { display: flex; }
+  .ui-seg-full > button { flex: 1; }
+
+  /* Text field: pill, 44 (xl 56), Ink 700, focus ring in Iris 400 */
+  .ui-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-ink-700);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: var(--color-txt-3);
+    font-size: 14px;
+    transition: background-color 160ms var(--ease-move), box-shadow 160ms var(--ease-move);
+  }
+  .ui-input:hover { background: var(--color-ink-600); }
+  .ui-input:focus-within { background: var(--color-ink-800); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 2px var(--color-ink-900), 0 0 0 4px var(--color-iris-400); }
+  .ui-input input { flex: 1; min-width: 0; height: 100%; background: transparent; outline: none; color: var(--color-txt); font-size: inherit; }
+  .ui-input input::placeholder { color: var(--color-txt-3); }
+  .ui-input input::-webkit-search-cancel-button { display: none; }
+  .ui-input-xl { height: 56px; padding: 0 22px; font-size: 16px; }
+  .ui-clear {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-txt-2);
+  }
+  .ui-clear:hover { background: rgba(255, 255, 255, 0.18); color: var(--color-txt); }
+
+  /* Poster overlays: platform chip (dot + name) and IMDb score */
+  .ui-plat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px 0 7px;
+    border-radius: 6px;
+    background: rgba(10, 10, 14, 0.6);
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .ui-plat > i { width: 6px; height: 6px; border-radius: 999px; flex: none; }
+  .ui-imdb {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 7px 0 3px;
+    border-radius: 6px;
+    background: rgba(10, 10, 14, 0.72);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-imdb > b { background: var(--color-imdb); color: #000; font-size: 9px; font-weight: 800; padding: 2px 4px; border-radius: 3px; letter-spacing: -0.02em; line-height: 1; }
+  .ui-imdb-big { height: 26px; font-size: 14px; background: transparent; backdrop-filter: none; padding-left: 0; }
+  .ui-imdb-big > b { font-size: 10px; padding: 3px 5px; }
+
+  .ui-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--color-txt-2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+  }
+  .ui-tag-tamil { color: var(--color-tamil); background: rgba(45, 212, 191, 0.08); box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.35); }
+  .ui-tag-tamil-solid { background: var(--color-tamil); color: #04201C; box-shadow: none; }
+  .ui-tag-warn { color: var(--color-warning); background: rgba(245, 165, 36, 0.1); box-shadow: inset 0 0 0 1px rgba(245, 165, 36, 0.3); }
+
+  .ui-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-txt-3);
+    font-weight: 600;
+  }
+
+  .ui-panel {
+    background: var(--color-ink-850);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+
+  /* Skeleton: highlight sweeps left to right, 1600 ms linear */
+  .ui-skel {
+    background: linear-gradient(100deg, var(--color-ink-800) 30%, var(--color-ink-700) 50%, var(--color-ink-800) 70%);
+    background-size: 200% 100%;
+    animation: ui-skel 1600ms linear infinite;
+  }
+
+  /* Page content: fade in + rise 8 px, 400 ms out-expo */
+  .ui-enter { animation: ui-enter 400ms var(--ease-enter) both; }
+}
+
+@keyframes ui-skel {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes ui-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ui-sheet-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ui-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes ui-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@layer utilities {
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-b from-white via-white/95 to-white/70 bg-clip-text text-transparent;
+  }
+
+  .text-accent-shimmer {
+    @apply bg-gradient-to-r from-[#5E6AD2] via-indigo-400 to-[#5E6AD2] bg-clip-text text-transparent bg-[length:200%_auto];
+    animation: shimmer 3s linear infinite;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px !important;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow-card);
+  }
+
+  .glass-card:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .linear-divider {
+    @apply h-[1px] w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent;
+  }
+
+  .premium-border {
+    position: relative;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    border-radius: 10px !important;
+  }
+
+  .premium-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: -1px;
+    border-radius: 10px !important;
+    padding: 1px;
+    background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.15), transparent, rgba(255, 255, 255, 0.05));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .animate-shimmer {
+    animation: shimmer 3s linear infinite;
+  }
+
+  .animate-float {
+    animation: float 10s ease-in-out infinite;
+  }
+
+  .animate-in {
+    animation: enter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .animate-item-in {
+    opacity: 0;
+    animation: item-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .animate-fade-up {
+    animation: fade-up 500ms var(--ease-out-expo) both;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-20px) rotate(1deg);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes item-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes shine {
+  100% {
+    transform: translateX(100%);
+  }
+}

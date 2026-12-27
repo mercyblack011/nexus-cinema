@@ -1,0 +1,11 @@
+# Only tmdb.php and audio.php are public. Keys, helpers and the cache stay closed.
+<FilesMatch "^(config\.php|config\.sample\.php|_lib\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+RedirectMatch 403 ^/api/cache(/|$)
+Options -Indexes

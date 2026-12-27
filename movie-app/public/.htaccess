@@ -1,0 +1,23 @@
+# Single-page app: /ott, /watch, /languages open index.html; real files (assets, api/*.php, data/*.json) are served as they are.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# The OTT list changes every 3 hours: let browsers keep it 10 minutes at most
+<IfModule mod_headers.c>
+  <FilesMatch "^releases\.json$">
+    Header set Cache-Control "public, max-age=600"
+  </FilesMatch>
+</IfModule>
+# Built assets have hashed names, so they can be cached for a long time
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2|svg|png|jpg|webp)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

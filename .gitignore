@@ -1,0 +1,31 @@
+# Dependencies and builds
+node_modules/
+dist/
+.wrangler/
+
+# Keys and local secrets (never commit)
+.env
+.env.*
+!.env.production
+!.env.example
+.dev.vars
+movie-app/public/api/config.php
+
+# Generated data (rebuilt by GitHub Actions)
+ott-server/data/
+movie-app/public/api/cache/
+
+# Scraper debug dumps
+mcp-server/*.png
+mcp-server/*.html
+mcp-server/*-raw.json
+mcp-server/*-utf8.json
+mcp-server/tmp-*.json
+mcp-server/*.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+.idea/
+*.log

@@ -1,0 +1,4 @@
+# Cloudflare Pages project. Deploy: npm run build, then npx wrangler pages deploy
+name = "nexus-cinema"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
