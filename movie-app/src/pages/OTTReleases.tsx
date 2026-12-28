@@ -201,15 +201,17 @@ function ariaMeta(item: OttItem, today: string) {
   return item.type === 'tv' && item.seasonLabel ? `${item.seasonLabel} · ${when}` : when;
 }
 
-function ReleaseCard({ item, today, onOpen, index }: { item: OttItem; today: string; onOpen: () => void; index: number }) {
+/** Grid card. `rank` (1-3) marks the top 3 at the start of "This week" with a big outlined number. */
+function ReleaseCard({ item, today, onOpen, index, rank }: { item: OttItem; today: string; onOpen: () => void; index: number; rank?: number }) {
   return (
     <button
       onClick={onOpen}
       data-grid-card
       className="group min-w-0 flex flex-col justify-start text-left rounded-xl focus-visible:outline-none ui-enter"
       style={index < 14 ? { animationDelay: `${index * 25}ms` } : { animation: 'none' }}
-      aria-label={`${item.title}, ${item.type === 'tv' ? 'series' : 'movie'}, ${ariaMeta(item, today)}`}
+      aria-label={`${rank ? `Number ${rank}: ` : ''}${item.title}, ${item.type === 'tv' ? 'series' : 'movie'}, ${ariaMeta(item, today)}`}
     >
+      <div className="@container relative w-full">
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-ink-850 shadow-[0_0_0_1px_var(--color-line)] transition-[transform,box-shadow] duration-400 ease-enter group-hover:-translate-y-1 group-hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_18px_36px_-10px_rgba(0,0,0,0.8)] group-focus-visible:-translate-y-1 group-focus-visible:shadow-[0_0_0_2px_var(--color-ink-900),0_0_0_4px_var(--color-iris-400),0_18px_36px_-10px_rgba(0,0,0,0.8)]">
         <Poster item={item} className="absolute inset-0 h-full w-full group-hover:scale-[1.04]" />
         {/* top and bottom shade so the chips stay readable */}
@@ -220,6 +222,15 @@ function ReleaseCard({ item, today, onOpen, index }: { item: OttItem; today: str
         <div className="absolute bottom-2 right-2 z-[1]">
           <RatingTag item={item} />
         </div>
+      </div>
+        {rank && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-3.5 bottom-[4%] z-[2] select-none text-[82cqw] leading-[0.73] tracking-[-0.06em] font-black [font-family:'Arial_Black','Arial_Bold',var(--font-display),sans-serif] text-transparent [-webkit-text-stroke:4px_#fff] transition-transform duration-400 ease-enter group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
+          >
+            {rank}
+          </span>
+        )}
       </div>
       <h3 className="mt-2.5 text-sm leading-5 font-semibold text-txt line-clamp-2">{item.title}</h3>
       <MetaLine item={item} today={today} />
@@ -626,7 +637,7 @@ export default function OTTReleases() {
     return ranked.length >= 3 ? ranked.slice(0, 3) : [];
   }, [visible, today, type, query]);
 
-  // Every visible title is in exactly one place: the hero, or one date group of the grid
+  // Each title is in one date group; the hero's top 3 are also repeated, numbered, at the start of "This week"
   const groups = useMemo(() => {
     const inHero = new Set(hero.map(h => h.key));
     let lower = -1;
@@ -643,7 +654,8 @@ export default function OTTReleases() {
       const start = g.max === Infinity ? oldest : shiftIso(today, g.max);
       const end = shiftIso(today, from + 1);
       return { ...g, list, range: `${formatDate(start)} – ${formatDate(end)}` };
-    }).filter(g => g.list.length > 0);
+    }).filter(g => g.list.length > 0 || (g.title === 'This week' && hero.length === 3));
+
   }, [visible, today, hero]);
 
   const audioOptions = AUDIO_OPTIONS.map(o => ({ ...o, count: o.id === 'all' ? items.length : items.filter(i => i.tamil !== null).length }));
@@ -765,13 +777,23 @@ export default function OTTReleases() {
               <div className="flex items-baseline justify-between gap-4 mt-8 md:mt-9 mb-4 md:mb-[18px] pb-3 border-b border-white/[0.07]">
                 <h2 id={`g-${gi}`} className="font-display text-[22px] md:text-[26px] leading-8 font-bold tracking-[-0.015em] text-txt">
                   {g.title}
-                  <span className="ml-2.5 font-ui text-sm font-medium tracking-normal text-txt-3 tabular">{g.list.length}</span>
+                  <span className="ml-2.5 font-ui text-sm font-medium tracking-normal text-txt-3 tabular">
+                    {g.list.length + (g.title === 'This week' ? hero.length : 0)}
+                  </span>
                 </h2>
                 <p className="text-[13px] text-txt-3 tabular whitespace-nowrap">{g.range}</p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-x-3 sm:gap-x-5 gap-y-7">
-                {g.list.map((i, n) => (
-                  <ReleaseCard key={i.key} item={i} today={today} index={gi === 0 ? n : 99} onOpen={() => setSelected(i)} />
+                {/* "This week" opens with the hero's top 3, marked 1-3 */}
+                {(g.title === 'This week' ? [...hero, ...g.list] : g.list).map((i, n) => (
+                  <ReleaseCard
+                    key={i.key}
+                    item={i}
+                    today={today}
+                    index={gi === 0 ? n : 99}
+                    rank={g.title === 'This week' && n < hero.length ? n + 1 : undefined}
+                    onOpen={() => setSelected(i)}
+                  />
                 ))}
               </div>
             </section>
