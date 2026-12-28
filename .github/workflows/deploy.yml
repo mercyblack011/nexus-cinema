@@ -6,6 +6,7 @@
 #   CLOUDFLARE_ACCOUNT_ID  Cloudflare account ID (Workers & Pages overview, right side)
 #   TMDB_TOKEN             TMDB "API Read Access Token"
 #   MOTN_KEY               Streaming Availability key (audio tracks; 1000 calls a month)
+#   OTT_UPLOAD_KEY         Shared key for POST /api/ott/upload (same value as the Cloudflare secret)
 
 name: Deploy
 
@@ -15,6 +16,11 @@ on:
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
+    inputs:
+      list_only:
+        description: 'Only rebuild the New on OTT list (used by the Refresh button)'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy
@@ -49,6 +55,15 @@ jobs:
           MOTN_KEY: ${{ secrets.MOTN_KEY }}
         run: node server.mjs --once
 
+      # Live in seconds: the site keeps the list in D1, so no redeploy is needed to show it
+      - name: Send the list to the site
+        env:
+          OTT_UPLOAD_KEY: ${{ secrets.OTT_UPLOAD_KEY }}
+        run: |
+          curl -sS --fail-with-body -X POST https://nexus-cinema.pages.dev/api/ott/upload \
+            -H "Authorization: Bearer $OTT_UPLOAD_KEY" -H 'Content-Type: application/json' \
+            --data-binary @ott-server/data/releases.json || echo "::warning::Upload failed; the list goes live with the deploy below"
+
       - name: Save OTT data for the next run
         if: always()
         uses: actions/cache/save@v4
@@ -59,7 +74,7 @@ jobs:
       # Refresh and scheduled runs reuse the site built for this commit, so only the list changes (saves ~15 s)
       - name: Restore site build
         id: site
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && !inputs.list_only
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -68,7 +83,7 @@ jobs:
           key: site-${{ github.sha }}
 
       - name: Build site
-        if: steps.site.outputs.cache-hit != 'true'
+        if: steps.site.outputs.cache-hit != 'true' && !inputs.list_only
         working-directory: movie-app
         run: |
           npm install --no-audit --no-fund
@@ -76,7 +91,7 @@ jobs:
           rm -rf dist/data
 
       - name: Save site build
-        if: steps.site.outputs.cache-hit != 'true'
+        if: steps.site.outputs.cache-hit != 'true' && !inputs.list_only
         uses: actions/cache/save@v4
         with:
           path: |
@@ -85,6 +100,7 @@ jobs:
           key: site-${{ github.sha }}
 
       - name: Add releases.json
+        if: ${{ !inputs.list_only }}
         run: |
           mkdir -p movie-app/dist/data
           cp ott-server/data/releases.json movie-app/dist/data/releases.json
@@ -106,5 +122,6 @@ jobs:
           printf '%s' "$MOTN_KEY" | npx wrangler pages secret put MOTN_KEY --project-name nexus-cinema
 
       - name: Deploy to Cloudflare Pages
+        if: ${{ !inputs.list_only }}
         working-directory: movie-app
         run: npx wrangler pages deploy dist --project-name nexus-cinema --branch main

@@ -7,3 +7,8 @@ compatibility_date = "2026-12-01"
 [[kv_namespaces]]
 binding = "CINE_LINKS"
 id = "be15c1cc9ab945df8b9e22cc4627d6a2"
+
+[[d1_databases]]
+binding = "OTT_DB"
+database_name = "cine-ott"
+database_id = "5429b069-d1d9-48dc-b243-3ac66c687807"
