@@ -144,3 +144,49 @@ export async function fetchOttReleases(signal?: AbortSignal, force = false): Pro
   } catch { /* storage full */ }
   return body;
 }
+
+export type RefreshStage = 'starting' | 'building';
+
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
+  });
+
+/**
+ * Refresh button in production: asks the site to rebuild the list on GitHub (about 2 minutes),
+ * then checks every 15 seconds until a list newer than `shownUpdatedAt` is online.
+ * `fresh` is false when nothing newer arrived (rebuild not available, or the list was already current).
+ * In development (no static file) this is the same as fetchOttReleases(signal, true).
+ */
+export async function refreshOttReleases(
+  shownUpdatedAt: string | null,
+  signal?: AbortSignal,
+  onStage?: (stage: RefreshStage) => void,
+): Promise<{ data: Awaited<ReturnType<typeof fetchOttReleases>>; fresh: boolean }> {
+  if (!STATIC_URL) return { data: await fetchOttReleases(signal, true), fresh: true };
+
+  onStage?.('starting');
+  let rebuilding = false;
+  try {
+    const r = await fetch('/api/ott/refresh', { method: 'POST', signal, cache: 'no-store' });
+    const body = await r.json().catch(() => ({}));
+    rebuilding = r.ok && (body.status === 'started' || body.status === 'recent');
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+  }
+
+  const shown = shownUpdatedAt ? Date.parse(shownUpdatedAt) : 0;
+  let data = await fetchOttReleases(signal, true);
+  if (Date.parse(data.updatedAt) > shown || !rebuilding) return { data, fresh: Date.parse(data.updatedAt) > shown };
+
+  // Wait for the rebuild: GitHub takes about 2 minutes; give up after 5
+  onStage?.('building');
+  const until = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < until) {
+    await sleep(15_000, signal);
+    data = await fetchOttReleases(signal, true);
+    if (Date.parse(data.updatedAt) > shown) return { data, fresh: true };
+  }
+  return { data, fresh: false };
+}

@@ -7,6 +7,7 @@ import {
   PLATFORMS,
   daysBetween,
   fetchOttReleases,
+  refreshOttReleases,
   languageName,
   localIso,
   type OttItem,
@@ -568,15 +569,32 @@ export default function OTTReleases() {
   const [selected, setSelected] = useState<OttItem | null>(null);
   const today = localIso();
 
+  // Refresh: starts a rebuild of the list on GitHub and waits for it (about 2 minutes)
+  const [refreshNote, setRefreshNote] = useState<string | null>(null);
+  const shownAt = useRef<string | null>(null);
+  shownAt.current = updatedAt;
+
   const load = useCallback(async (force: boolean, signal?: AbortSignal) => {
     setError(null);
+    setRefreshNote(null);
     if (force) setRefreshing(true);
     try {
-      const data = await fetchOttReleases(signal, force);
-      setItems(data.items);
-      setUpdatedAt(data.updatedAt);
+      if (force) {
+        const before = shownAt.current;
+        const { data, fresh } = await refreshOttReleases(before, signal, stage =>
+          setRefreshNote(stage === 'starting' ? 'Asking for the latest releases…' : 'Building the latest list… about 2 minutes'),
+        );
+        setItems(data.items);
+        setUpdatedAt(data.updatedAt);
+        setRefreshNote(fresh ? null : 'Already up to date');
+      } else {
+        const data = await fetchOttReleases(signal, false);
+        setItems(data.items);
+        setUpdatedAt(data.updatedAt);
+      }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError((e as Error).message || 'Could not load releases');
+      setRefreshNote(null);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -653,13 +671,15 @@ export default function OTTReleases() {
         </div>
         <div className="flex items-center gap-3 text-[13px] text-txt-3">
           <span aria-live="polite">
-            {refreshing ? 'Getting the latest releases…' : updatedLabel ? `Updated ${updatedLabel}` : null}
+            {refreshing
+              ? refreshNote ?? 'Getting the latest releases…'
+              : [refreshNote, updatedLabel && `Updated ${updatedLabel}`].filter(Boolean).join(' · ') || null}
           </span>
           <button
             onClick={() => load(true)}
             disabled={refreshing || loading}
             aria-label={refreshing ? 'Refreshing' : 'Refresh'}
-            title="Clear saved data and get the latest releases"
+            title="Get the latest releases (takes about 2 minutes)"
             className="ui-iconbtn ui-iconbtn-sm"
           >
             <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />

@@ -105,10 +105,46 @@ async function saveLinks(ctx) {
   return json(200, links);
 }
 
+// Refresh button on New on OTT: starts the GitHub "Deploy" workflow, which rebuilds
+// data/releases.json and redeploys (about 2 minutes). At most once per 30 minutes, so clicks
+// can't burn the GitHub Actions minutes or the Streaming Availability quota.
+//   POST /api/ott/refresh -> { status: 'started' | 'recent', startedAt }
+// Needs the GITHUB_TOKEN secret: a fine-grained token with Actions read/write on the repo.
+const GITHUB_REPO = 'mercyblack011/nexus-cinema';
+const REFRESH_EVERY_MS = 5 * 60 * 1000;
+
+async function refreshOtt(ctx) {
+  const token = ctx.env.GITHUB_TOKEN;
+  if (!token) return json(503, { error: 'Refresh is not set up (GITHUB_TOKEN missing in Cloudflare)' });
+
+  const kv = ctx.env.CINE_LINKS;
+  const last = kv ? Number(await kv.get('ott-refresh-at')) || 0 : 0;
+  if (Date.now() - last < REFRESH_EVERY_MS) {
+    return json(200, { status: 'recent', startedAt: new Date(last).toISOString() });
+  }
+
+  const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/deploy.yml/dispatches`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'cinesearch-refresh',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  if (r.status !== 204) return json(502, { error: `GitHub did not start the rebuild (${r.status})` });
+
+  const now = Date.now();
+  if (kv) await kv.put('ott-refresh-at', String(now), { expirationTtl: 24 * 3600 });
+  return json(200, { status: 'started', startedAt: new Date(now).toISOString() });
+}
+
 // Handles every /api/* request, so the PHP files are never served as text
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
   const name = url.pathname.replace(/^\/api\//, '');
+  if (name === 'ott/refresh' && ctx.request.method === 'POST') return refreshOtt(ctx);
   if (name === 'links') {
     if (ctx.request.method === 'GET') return getLinks(ctx);
     if (ctx.request.method === 'POST') return saveLinks(ctx);
