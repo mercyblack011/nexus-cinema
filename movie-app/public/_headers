@@ -1,6 +1,6 @@
 # Cloudflare Pages headers (InfinityFree ignores this file and uses .htaccess instead)
 /data/releases.json
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=60
 
 /assets/*
   Cache-Control: public, max-age=2592000, immutable

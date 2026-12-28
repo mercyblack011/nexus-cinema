@@ -56,19 +56,47 @@ jobs:
           path: ott-server/data
           key: ott-data-${{ github.run_id }}
 
+      # Refresh and scheduled runs reuse the site built for this commit, so only the list changes (saves ~15 s)
+      - name: Restore site build
+        id: site
+        if: github.event_name != 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            movie-app/dist
+            movie-app/node_modules
+          key: site-${{ github.sha }}
+
       - name: Build site
+        if: steps.site.outputs.cache-hit != 'true'
         working-directory: movie-app
         run: |
           npm install --no-audit --no-fund
           npm run build
-          mkdir -p dist/data
-          cp ../ott-server/data/releases.json dist/data/releases.json
+          rm -rf dist/data
 
+      - name: Save site build
+        if: steps.site.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            movie-app/dist
+            movie-app/node_modules
+          key: site-${{ github.sha }}
+
+      - name: Add releases.json
+        run: |
+          mkdir -p movie-app/dist/data
+          cp ott-server/data/releases.json movie-app/dist/data/releases.json
+
+      # Only needed when the code changes, not on every list refresh
       - name: Create Pages project (first run only)
+        if: github.event_name == 'push'
         working-directory: movie-app
         run: npx wrangler pages project create nexus-cinema --production-branch main || true
 
       - name: Store API keys in Cloudflare
+        if: github.event_name == 'push'
         working-directory: movie-app
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}

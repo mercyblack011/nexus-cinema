@@ -569,7 +569,7 @@ export default function OTTReleases() {
   const [selected, setSelected] = useState<OttItem | null>(null);
   const today = localIso();
 
-  // Refresh: starts a rebuild of the list on GitHub and waits for it (about 2 minutes)
+  // Refresh: starts a rebuild of the list on GitHub and waits for it (about 30 seconds)
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const shownAt = useRef<string | null>(null);
   shownAt.current = updatedAt;
@@ -582,7 +582,7 @@ export default function OTTReleases() {
       if (force) {
         const before = shownAt.current;
         const { data, fresh } = await refreshOttReleases(before, signal, stage =>
-          setRefreshNote(stage === 'starting' ? 'Asking for the latest releases…' : 'Building the latest list… about 2 minutes'),
+          setRefreshNote(stage === 'starting' ? 'Asking for the latest releases…' : 'Building the latest list… about 30 seconds'),
         );
         setItems(data.items);
         setUpdatedAt(data.updatedAt);
@@ -679,7 +679,7 @@ export default function OTTReleases() {
             onClick={() => load(true)}
             disabled={refreshing || loading}
             aria-label={refreshing ? 'Refreshing' : 'Refresh'}
-            title="Get the latest releases (takes about 2 minutes)"
+            title="Get the latest releases (takes about 30 seconds)"
             className="ui-iconbtn ui-iconbtn-sm"
           >
             <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />

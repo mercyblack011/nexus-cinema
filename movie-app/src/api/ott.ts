@@ -154,8 +154,8 @@ const sleep = (ms: number, signal?: AbortSignal) =>
   });
 
 /**
- * Refresh button in production: asks the site to rebuild the list on GitHub (about 2 minutes),
- * then checks every 15 seconds until a list newer than `shownUpdatedAt` is online.
+ * Refresh button in production: asks the site to rebuild the list on GitHub (about 30 seconds),
+ * then checks every 2 seconds until a list newer than `shownUpdatedAt` is online.
  * `fresh` is false when nothing newer arrived (rebuild not available, or the list was already current).
  * In development (no static file) this is the same as fetchOttReleases(signal, true).
  */
@@ -180,11 +180,11 @@ export async function refreshOttReleases(
   let data = await fetchOttReleases(signal, true);
   if (Date.parse(data.updatedAt) > shown || !rebuilding) return { data, fresh: Date.parse(data.updatedAt) > shown };
 
-  // Wait for the rebuild: GitHub takes about 2 minutes; give up after 5
+  // Wait for the rebuild: about 30 seconds; give up after 3 minutes
   onStage?.('building');
-  const until = Date.now() + 5 * 60 * 1000;
+  const until = Date.now() + 3 * 60 * 1000;
   while (Date.now() < until) {
-    await sleep(15_000, signal);
+    await sleep(2_000, signal);
     data = await fetchOttReleases(signal, true);
     if (Date.parse(data.updatedAt) > shown) return { data, fresh: true };
   }
